@@ -1,4 +1,6 @@
 <script>
+  import { drawChristmas, drawPresent } from './game/christmas.js'
+  let christmas = false
   import { onMount } from 'svelte'
   import {
     applyRace,
@@ -376,6 +378,7 @@
   }
 
   function handleKeydown(event) {
+    if (!raceFullscreen && event.target.closest?.('.themes')) return
     if (event.code === 'Space' || event.code === 'ArrowUp' || event.code === 'KeyW') {
       event.preventDefault()
       handleJump()
@@ -578,8 +581,12 @@
     ctx.fillRect(0, 0, canvas.width, canvas.height)
     ctx.setTransform(scale, 0, 0, scale, offsetX, offsetY)
     ctx.clearRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT)
-    drawSky()
-    drawGround()
+    if (christmas) {
+      drawChristmas(ctx, VIEW_WIDTH, VIEW_HEIGHT, GROUND, runner.distance, lastFrame / 1000)
+    } else {
+      drawSky()
+      drawGround()
+    }
     drawFinishLine()
     drawObstacles()
     drawRemotePlayers()
@@ -830,6 +837,10 @@
   function drawObstacles() {
     for (const obstacle of runner.obstacles) {
       if (obstacle.x > VIEW_WIDTH || obstacle.x + obstacle.width < 0) continue
+      if (christmas) {
+        drawPresent(ctx, obstacle.x, GROUND - obstacle.height, obstacle.width, obstacle.height)
+        continue
+      }
       switch (obstacle.type) {
         case 'tortoise':
           drawTortoise(obstacle)
@@ -1104,7 +1115,15 @@
     ctx.fillStyle = accent
     ctx.fillRect(58, 24, 5, 3)
 
-    if (hat) drawBirthdayHat(45, -5, 1)
+    if (christmas) {
+      ctx.fillStyle = '#c52342'
+      ctx.fillRect(42, -3, 18, 9)
+      ctx.fillRect(39, -7, 16, 5)
+      ctx.fillRect(36, -5, 6, 6)
+      ctx.fillStyle = hat ? '#ffce45' : '#fff'
+      ctx.fillRect(40, 3, 22, 5)
+      ctx.fillRect(33, -1, 7, 7)
+    } else if (hat) drawBirthdayHat(45, -5, 1)
 
     ctx.restore()
   }
@@ -1214,6 +1233,10 @@
     <canvas bind:this={canvas} class="runner-canvas" width={920} height={360} aria-label="Dinosaur race track"></canvas>
 
     <div class="controls-row">
+      <div class="themes" role="group" aria-label="Track theme">
+        <button aria-pressed={!christmas} on:click={() => christmas = false}>Original</button>
+        <button aria-pressed={christmas} on:click={() => christmas = true}>Christmas</button>
+      </div>
       <label class="name-field">
         <span>Name</span>
         <input

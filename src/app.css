@@ -404,3 +404,29 @@ h2 {
     grid-template-columns: 1fr;
   }
 }
+
+.themes {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-self: center;
+  padding: 3px;
+  border-radius: 9px;
+  background: #e5dfd1;
+}
+
+.themes button {
+  padding: 0 16px;
+  background: transparent;
+  color: #122019;
+  border-radius: 6px;
+  font-weight: 800;
+}
+
+.themes button[aria-pressed="true"] {
+  background: #2f6b4f;
+  color: white;
+}
+
+.themes button:last-child[aria-pressed="true"] {
+  background: #b21e39;
+}
