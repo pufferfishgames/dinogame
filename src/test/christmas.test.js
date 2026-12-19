@@ -21,3 +21,18 @@ it('draws presents within the original obstacle bounds', async () => {
     expect(x >= 120 && y >= 240 && x + w <= 150 && y + h <= 285).toBe(true)
   }
 })
+
+it('assigns Christmas characters by live rank and keeps them at the finish', async () => {
+  const { raceCharacter } = await import('../game/christmas.js')
+  const players = ['a', 'b', 'c', 'd'].map(pubkey => ({ pubkey }))
+  const character = key => raceCharacter(true, 'racing', players, key)
+  expect(players.map(p => character(p.pubkey))).toEqual(['santa', 'snowman', 'gingerbread', null])
+  players.reverse()
+  expect(character('a')).toBeNull()
+  expect(character('d')).toBe('santa')
+  expect(character('unknown')).toBeNull()
+  expect(raceCharacter(true, 'finished', players, 'c')).toBe('snowman')
+  expect(raceCharacter(false, 'racing', players, 'd')).toBeNull()
+  expect(raceCharacter(true, 'countdown', players, 'd')).toBeNull()
+  expect(raceCharacter(true, 'idle', players, 'd')).toBeNull()
+})

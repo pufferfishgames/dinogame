@@ -1,5 +1,5 @@
 <script>
-  import { drawChristmas, drawPresent } from './game/christmas.js'
+  import { drawCharacter, drawChristmas, drawPresent, raceCharacter } from './game/christmas.js'
   let christmas = false
   import { onMount } from 'svelte'
   import {
@@ -1040,10 +1040,11 @@
   function drawRemoteDino(sprite) {
     ctx.save()
     ctx.globalAlpha = sprite.state === 'crashed' ? 0.5 : 0.9
-    drawChromeDinoShape(sprite.x, sprite.y, {
+    drawRacer(sprite.x, sprite.y, {
       color: sprite.color,
       accent: sprite.accent,
       scale: 0.82,
+      playerKey: sprite.pubkey,
       hat: sprite.pubkey === stableWinnerPubkey,
     })
     ctx.restore()
@@ -1075,24 +1076,36 @@
     ctx.rotate((tilt * Math.PI) / 180)
     ctx.translate(-22, -24)
 
-    drawChromeDinoShape(0, 0, {
+    drawRacer(0, 0, {
       color: runner.alive ? localPlayerColor.body : '#7c2f2f',
       accent: localPlayerColor.accent,
+      playerKey: pubkey,
       hat: stableWinnerPubkey === pubkey,
     })
     ctx.restore()
   }
 
-  function drawChromeDinoShape(x, y, {
+  function drawRacer(x, y, {
     color = '#243f32',
     accent = '#d95f43',
     scale = 1,
+    playerKey,
     hat = false,
   } = {}) {
     ctx.save()
     ctx.translate(x, y)
     ctx.scale(scale, scale)
 
+    const character = raceCharacter(christmas, runner.finished ? 'finished' : lobby.phase, rankedPlayers, playerKey)
+    if (character) {
+      drawCharacter(ctx, character)
+    } else {
+      drawChromeDinoShape(color, accent, hat)
+    }
+    ctx.restore()
+  }
+
+  function drawChromeDinoShape(color, accent, hat) {
     ctx.fillStyle = color
     ctx.fillRect(2, 23, 11, 5)
     ctx.fillRect(11, 20, 11, 6)
@@ -1124,8 +1137,6 @@
       ctx.fillRect(40, 3, 22, 5)
       ctx.fillRect(33, -1, 7, 7)
     } else if (hat) drawBirthdayHat(45, -5, 1)
-
-    ctx.restore()
   }
 
   function drawBirthdayHat(x, y, scale = 1) {

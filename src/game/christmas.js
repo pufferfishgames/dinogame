@@ -81,3 +81,95 @@ export function drawChristmas(ctx, width, height, ground, distance, time) {
     ctx.fillRect(x + 38, ground + 49, 42, 5)
   }
 }
+
+const podium = ['santa', 'snowman', 'gingerbread']
+
+export function raceCharacter(christmas, phase, rankings, pubkey) {
+  if (!christmas || (phase !== 'racing' && phase !== 'finished')) return null
+  const index = rankings.findIndex(player => player.pubkey === pubkey)
+  return podium[index] ?? null
+}
+
+const colors = {
+  R: '#d51c39', W: '#fffdfa', K: '#23233a', P: '#ffbb8c',
+  Y: '#ffcf36', B: '#aa5426', C: '#d7833c', G: '#007755',
+  I: '#a4cfe9', O: '#ff7521',
+}
+
+const sprites = {
+  santa: [
+    '.....RRRR.......',
+    '...RRRRRRRR.....',
+    '..RR.RRRRRRR....',
+    '.WW.RRRRRRRRR...',
+    '.WWWWWWWWWWWWW..',
+    '....WPPPPPPPW...',
+    '....WPPKPPPKW...',
+    '....WWPPOOPWW...',
+    '....WWWWWWWWW...',
+    '...RRWWWKWWWRR..',
+    '..RRRRWWWWWRRRR.',
+    '.RWRRRRWWWRRRWR.',
+    '.WWRRRRRWRRRRWW.',
+    '.GGRKKKYYYKKRGG.',
+    '...RKKKYKYKKR...',
+    '...RRRRYYYRRR...',
+    '...WWWWWWWWWW...',
+    '....KKK...KKK...',
+    '....KKKK..KKKK..',
+  ],
+  snowman: [
+    '.....KKKKKK.....',
+    '.....KKKKKK.....',
+    '.....RRRRRR.....',
+    '...KKKKKKKKKK...',
+    '.....IWWWWW.....',
+    '....IWWKWWKW....',
+    '....IWWWWOOOOO..',
+    '....IWWKWWKW....',
+    '.....IWWKKW.....',
+    '..B.RRRRRRRR.B..',
+    'B.B..RRWWWW..B.B',
+    '.BB.IWRRWKWW.BB.',
+    '..BIWWRRWWWWWB..',
+    '...IWWRWWKWWW...',
+    '..IWWWWWWWWWWW..',
+    '..IWWWWWWKWWWW..',
+    '..IIWWWWWWWWWW..',
+    '...IIWWWWWWWW...',
+    '....IIIIIIII....',
+  ],
+  gingerbread: [
+    '......BBBB......',
+    '....BBCCCCBB....',
+    '...BCCCCCCCCB...',
+    '...BCCCKCCKCB...',
+    '...BCCCCCCCCB...',
+    '...BCCWCCCCWB...',
+    '....BCCWWWWB....',
+    '.BB..BCCCCB..BB.',
+    'BCCBBRRCCRRBBCCB',
+    'BCCWCRRYYRRCWCCB',
+    '.BCWCRRCCRRCWCB.',
+    '..BBCCCCGCCCBB..',
+    '....BCCCCCCB....',
+    '....BCCCRCCB....',
+    '...BCCCCBCCCB...',
+    '...BCCCB.BCCB...',
+    '..BWWWWB.BWWWB..',
+    '..BCCCCB.BCCCB..',
+    '...BBBB...BBB...',
+  ],
+}
+
+export function drawCharacter(ctx, character) {
+  const rows = sprites[character]
+  for (let y = 0; y < rows.length; y++) {
+    const row = rows[y]
+    for (let x = 0; x < row.length; x++) {
+      if (row[x] === '.') continue
+      ctx.fillStyle = colors[row[x]]
+      ctx.fillRect(x * 3, y * 3 - 5, 3, 3)
+    }
+  }
+}
